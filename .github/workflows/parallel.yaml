@@ -1,0 +1,53 @@
+name: parallel テスト
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+
+jobs:
+  parallel-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - parallel:
+        - name: parallel 1
+          run: sleep 5 && echo parallel1
+
+        - name: parallel 2
+          run: sleep 10 && echo parallel2
+
+        - name: parallel 3
+          run: sleep 7 && echo parallel3
+
+      - name: finish
+        run: echo run
+
+  background-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: parallel 1
+        id: parallel-1
+        run: sleep 5 && echo parallel1
+
+      - name: parallel 2
+        id: parallel-2
+        run: sleep 10 && echo parallel2
+
+      - name: parallel 3
+        id: parallel-3
+        run: sleep 7 && echo parallel3
+
+      - name: wait for parallels
+        wait: [parallel-1, parallel-2, parallel-3]
+
+      - name: finish
+        run: echo run
+
