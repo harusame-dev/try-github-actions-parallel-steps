@@ -36,17 +36,65 @@ jobs:
       - name: parallel 1
         id: parallel-1
         run: sleep 5 && echo parallel1
+        background: true
 
       - name: parallel 2
         id: parallel-2
         run: sleep 10 && echo parallel2
+        background: true
 
       - name: parallel 3
         id: parallel-3
         run: sleep 7 && echo parallel3
+        background: true
 
       - name: wait for parallels
         wait: [parallel-1, parallel-2, parallel-3]
+
+      - name: finish
+        run: echo run
+
+  wait-all-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: parallel 1
+        id: parallel-1
+        run: sleep 5 && echo parallel1
+        background: true
+
+      - name: parallel 2
+        id: parallel-2
+        run: sleep 10 && echo parallel2
+        background: true
+
+      - name: parallel 3
+        id: parallel-3
+        run: sleep 7 && echo parallel3
+        background: true
+
+      - name: wait for all parallels
+        wait-all: true
+
+      - name: finish
+        run: echo run
+
+  cancel-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: start server
+        id: server
+        run: |
+          echo server-started
+          sleep 300
+        background: true
+
+      - name: run tests
+        run: sleep 5 && echo tests-done
+
+      - name: stop server
+        cancel: server
 
       - name: finish
         run: echo run
